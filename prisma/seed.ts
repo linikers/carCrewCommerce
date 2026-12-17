@@ -6,6 +6,7 @@ import { Pool } from "pg";
 import { readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { hash } from "bcryptjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -133,26 +134,48 @@ async function main() {
   console.log(`  ✅ ${await prisma.banner.count()} banners`);
 
   // 4. Usuários
-  const usuarios = readJSON("usuarios.json");
+  // SEGURANÇA: a senha NUNCA vem do repositório (ele é público) e o seed roda
+  // no build da Vercel — então também não pode sobrescrever quem já existe:
+  // trocar a senha no painel tem de sobreviver ao próximo deploy. Usuário
+  // novo só nasce com a senha vinda de env; sem ela, é pulado.
+  const usuarios = readJSON("usuarios.json") as {
+    nome: string;
+    email: string;
+    admin?: boolean;
+    criadoEm?: string;
+  }[];
+  let usuariosCriados = 0;
   for (const u of usuarios) {
-    await prisma.user.upsert({
-      where: { email: u.email },
-      update: {
-        name: u.nome,
-        senha: u.senha,
-        admin: u.admin ?? false,
-        criadoEm: u.criadoEm ? new Date(u.criadoEm) : new Date(),
-      },
-      create: {
+    const existente = await prisma.user.findUnique({ where: { email: u.email } });
+    if (existente) {
+      console.log(`  ⏭  usuário ${u.email} já existe — senha e admin preservados`);
+      continue;
+    }
+    const senha = u.admin
+      ? process.env.SEED_ADMIN_PASSWORD
+      : process.env.SEED_USER_PASSWORD;
+    if (!senha) {
+      console.log(
+        `  ⏭  usuário ${u.email} não criado: defina ${
+          u.admin ? "SEED_ADMIN_PASSWORD" : "SEED_USER_PASSWORD"
+        } e rode o seed`
+      );
+      continue;
+    }
+    await prisma.user.create({
+      data: {
         name: u.nome,
         email: u.email,
-        senha: u.senha,
+        senha: await hash(senha, 12),
         admin: u.admin ?? false,
         criadoEm: u.criadoEm ? new Date(u.criadoEm) : new Date(),
       },
     });
+    usuariosCriados++;
   }
-  console.log(`  ✅ ${usuarios.length} usuários`);
+  console.log(
+    `  ✅ ${usuariosCriados} usuários criados (${usuarios.length - usuariosCriados} pulados)`
+  );
 
   await prisma.$disconnect();
   console.log("🎉 Seed completo!");
