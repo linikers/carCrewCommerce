@@ -30,6 +30,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Dados incompletos" }, { status: 400 });
   }
 
+  // SEGURANÇA: o checkout só oferece PIX. A API não pode aceitar qualquer
+  // string — era isso que criava pedido com status "pago" sem pagamento.
+  // Forma nova só entra aqui quando o servidor souber cobrá-la.
+  if (paymentMethod !== "pix") {
+    return NextResponse.json(
+      { error: "Forma de pagamento indisponível" },
+      { status: 400 }
+    );
+  }
+
   try {
     const itens = normalizarItens(items);
 
@@ -43,7 +53,6 @@ export async function POST(req: NextRequest) {
       itens,
       userId,
       frete: Number(freight) || 0,
-      paymentMethod,
       form: form ?? null,
       baixarEstoque: estoqueLigado ? baixarEstoqueDoPedido : undefined,
     });
@@ -53,10 +62,7 @@ export async function POST(req: NextRequest) {
       pedidoId: pedido.id,
       status: pedido.status,
       total: pedido.total,
-      message:
-        paymentMethod === "pix"
-          ? "Pedido criado! Pague o PIX para confirmar."
-          : "Pedido confirmado!",
+      message: "Pedido criado! Pague o PIX para confirmar.",
     });
   } catch (error) {
     if (error instanceof ErroPedido) {

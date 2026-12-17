@@ -2,14 +2,12 @@
   {
     "nome": "Admin CarCrew",
     "email": "admin@carcrew.com.br",
-    "senha": "admin1234",
     "admin": true,
     "criadoEm": "2026-05-25T00:00:00.000Z"
   },
   {
     "nome": "Liniker",
     "email": "linikers@hotmail.com",
-    "senha": "admin1234",
     "admin": false,
     "criadoEm": "2026-05-25T17:54:29.574Z"
   }

@@ -35,7 +35,6 @@ interface CriarPedidoArgs {
   itens: ItemEntrada[];
   userId: string | null;
   frete: number;
-  paymentMethod: string;
   form: Record<string, unknown> | null;
   baixarEstoque?: BaixaEstoque;
 }
@@ -44,7 +43,6 @@ export async function criarPedido({
   itens,
   userId,
   frete,
-  paymentMethod,
   form,
   baixarEstoque,
 }: CriarPedidoArgs): Promise<{ id: string; status: string; total: number }> {
@@ -114,7 +112,10 @@ export async function criarPedido({
         userId,
         total,
         frete: frete || 0,
-        status: paymentMethod === "pix" ? "aguardando_pagamento" : "pago",
+        // SEGURANÇA: pedido novo sempre nasce aguardando pagamento.
+        // Quem confirma é o webhook do provedor (ou o admin, com auditoria) —
+        // nunca o corpo da requisição.
+        status: "aguardando_pagamento",
         // origem da venda: sem isso não existe margem por canal (#preco)
         canal: "site",
         clienteNome: (form?.nome as string) || null,
