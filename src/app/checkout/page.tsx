@@ -106,6 +106,7 @@ export default function CheckoutPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [orderToken, setOrderToken] = useState<string | null>(null);
 
   // begin_checkout — funil de compra
   useEffect(() => {
@@ -255,6 +256,7 @@ export default function CheckoutPage() {
       }
 
       setOrderId(orderData.pedidoId);
+      setOrderToken(orderData.linkToken ?? null);
 
       if (paymentMethod === "pix") {
         await handlePixPayment(orderData.pedidoId);
@@ -287,10 +289,14 @@ export default function CheckoutPage() {
     form.cidade &&
     form.uf;
 
+  const linkPedido = orderId
+    ? `/pedido/${orderId}${orderToken ? `?t=${encodeURIComponent(orderToken)}` : ""}`
+    : "";
+
   const whatsappMsg = orderId
     ? `Olá! Acabei de fazer o pedido #${orderId.slice(-6).toUpperCase()} na ${contato.nome}. Valor: ${formatBRL(
         total + (selectedFreight?.valor || 0)
-      )} — acompanhar: ${typeof window !== "undefined" ? window.location.origin : "https://carcrew.com.br"}/pedido/${orderId}`
+      )} — acompanhar: ${typeof window !== "undefined" ? window.location.origin : "https://carcrew.com.br"}${linkPedido}`
     : "";
 
   // Estado vazio
@@ -359,7 +365,7 @@ export default function CheckoutPage() {
             {orderId && (
               <Button
                 variant="contained"
-                onClick={() => router.push(`/pedido/${orderId}`)}
+                onClick={() => router.push(linkPedido)}
                 sx={{ backgroundColor: "#BF360C", "&:hover": { backgroundColor: "#8C2A09" }, textTransform: "none", px: 4 }}
               >
                 Acompanhar pedido

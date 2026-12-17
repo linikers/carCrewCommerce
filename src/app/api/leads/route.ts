@@ -12,7 +12,8 @@ import { limitarPorIp } from "@/lib/rate-limit-http";
  * Regras:
  * - e-mail válido e obrigatório; telefone opcional
  * - consentimento explícito (LGPD) — sem marcar, não grava
- * - e-mail repetido não duplica: atualiza telefone/origem
+ * - e-mail repetido não duplica nem sobrescreve telefone/origem; só completa
+ *   o telefone quando ainda está vazio
  * - nunca devolve se o e-mail já existia (não vaza a base)
  */
 
@@ -41,20 +42,30 @@ export async function POST(req: NextRequest) {
 
     const telefoneLimpo = telefone ? soDigitos(String(telefone)) : "";
 
-    await prisma.lead.upsert({
+    const existente = await prisma.lead.findUnique({
       where: { email: emailLimpo },
-      create: {
-        email: emailLimpo,
-        telefone: telefoneLimpo || null,
-        origem: String(origem || "site").slice(0, 40),
-        consentimento: CONSENTIMENTO,
-      },
-      update: {
-        // não sobrescreve telefone já existente com vazio
-        ...(telefoneLimpo ? { telefone: telefoneLimpo } : {}),
-        origem: String(origem || "site").slice(0, 40),
-      },
+      select: { telefone: true },
     });
+
+    if (existente) {
+      // SEGURANÇA (SEC-10): quem chega depois com o mesmo e-mail não troca o
+      // telefone nem a origem do lead — só completa o telefone se vazio.
+      if (!existente.telefone && telefoneLimpo) {
+        await prisma.lead.update({
+          where: { email: emailLimpo },
+          data: { telefone: telefoneLimpo },
+        });
+      }
+    } else {
+      await prisma.lead.create({
+        data: {
+          email: emailLimpo,
+          telefone: telefoneLimpo || null,
+          origem: String(origem || "site").slice(0, 40),
+          consentimento: CONSENTIMENTO,
+        },
+      });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (error) {

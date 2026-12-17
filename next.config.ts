@@ -1,6 +1,30 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
 
+/**
+ * CSP em Report-Only (SEC-11): o Next usa script inline e o site carrega
+ * GA4 + widget do Cloudinary + MUI — bloquear antes de olhar o console em
+ * produção quebraria a loja. Esta política só reporta violações; depois de
+ * conferir o console em produção (home, produto, checkout, admin) é que se
+ * troca para `Content-Security-Policy`.
+ */
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://upload-widget.cloudinary.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://http2.mlstatic.com https://*.google-analytics.com https://www.googletagmanager.com https://upload-widget.cloudinary.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.cloudinary.com https://res.cloudinary.com https://upload.cloudinary.com https://upload-widget.cloudinary.com",
+  "frame-src 'self' https://upload-widget.cloudinary.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "media-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 /** @type {import('next').NextConfig} */
 const nextConfig: NextConfig = {
   // Configuração vazia do Turbopack - necessária porque Serwist adiciona
@@ -9,6 +33,17 @@ const nextConfig: NextConfig = {
   // CORS headers for API routes (Mercado Livre integration)
   async headers() {
     return [
+      // SEGURANÇA (SEC-11): hardening para todas as rotas (site, admin, API).
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
+          { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY },
+        ],
+      },
       // CORS: era "*" em /api/:path*, incluindo /api/admin — qualquer site
       // podia chamar o admin a partir do navegador de um funcionário logado.
       // Webhook do Mercado Livre é server-to-server e não usa CORS.
