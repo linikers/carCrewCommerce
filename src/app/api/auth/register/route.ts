@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hash } from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { limitarPorIp } from "@/lib/rate-limit-http";
 
 /**
  * Cadastro de cliente.
@@ -15,6 +16,9 @@ import prisma from "@/lib/prisma";
  * primeiro em um banco vazio virava dono do painel.)
  */
 export async function POST(req: NextRequest) {
+  const bloqueio = await limitarPorIp(req, "registro", 3, 60);
+  if (bloqueio) return bloqueio;
+
   try {
     const { nome, email, senha } = await req.json();
 

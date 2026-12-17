@@ -50,6 +50,10 @@ export async function criarPedido({
     throw new ErroPedido("Pedido sem itens", "SEM_ITENS");
   }
 
+  if (!Number.isFinite(frete) || frete < 0) {
+    throw new ErroPedido("Frete inválido", "FRETE_INVALIDO");
+  }
+
   return prisma.$transaction(async (tx) => {
     // 1. Lê os produtos e trava a decisão de estoque dentro da transação
     const [produtos, politicaPreco, ufEmitente] = await Promise.all([
@@ -105,7 +109,13 @@ export async function criarPedido({
     const subtotal = Number(
       itensPedido.reduce((soma, i) => soma + i.total, 0).toFixed(2)
     );
-    const total = Number((subtotal + (frete || 0)).toFixed(2));
+    const total = Number((subtotal + frete).toFixed(2));
+
+    // SEGURANÇA: venda com total zero/negativo não existe — barra antes de
+    // criar (o frete negativo já é recusado na entrada; isto fecha o resto).
+    if (!Number.isFinite(total) || total <= 0) {
+      throw new ErroPedido("Total do pedido inválido", "TOTAL_INVALIDO");
+    }
 
     const pedido = await tx.pedido.create({
       data: {

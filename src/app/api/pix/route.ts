@@ -7,6 +7,7 @@ import {
   criarPixMercadoPago,
   lerConfigMercadoPago,
 } from "@/lib/mercado-pago";
+import { limitarPorIp } from "@/lib/rate-limit-http";
 
 /**
  * Cobrança PIX do checkout.
@@ -34,8 +35,10 @@ async function getChavePixAtiva(): Promise<string | null> {
 }
 
 export async function POST(req: NextRequest) {
+  const bloqueio = await limitarPorIp(req, "pix", 10, 60);
+  if (bloqueio) return bloqueio;
+
   let corpo: {
-    amount?: number;
     nome?: string;
     cidade?: string;
     email?: string;
@@ -49,15 +52,45 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Corpo inválido" }, { status: 400 });
   }
 
-  const valor = Number(corpo.amount);
-
-  if (!valor || Number.isNaN(valor)) {
-    return NextResponse.json({ error: "Valor inválido" }, { status: 400 });
+  // SEGURANÇA: o valor NUNCA vem do cliente. O PIX é gerado pelo total do
+  // pedido gravado no banco (que já usa o preço calculado no servidor).
+  if (!corpo.pedidoId) {
+    return NextResponse.json(
+      { error: "Pedido não identificado para gerar a cobrança." },
+      { status: 400 }
+    );
   }
 
-  if (valor < 0.01) {
+  let pedido: { id: string; total: number; status: string } | null;
+  try {
+    pedido = await prisma.pedido.findUnique({
+      where: { id: corpo.pedidoId },
+      select: { id: true, total: true, status: true },
+    });
+  } catch (erro) {
+    console.error("[pix] falha ao ler pedido:", erro);
     return NextResponse.json(
-      { error: "Valor mínimo para PIX é R$ 0,01" },
+      { error: "Não foi possível consultar o pedido agora." },
+      { status: 500 }
+    );
+  }
+
+  if (!pedido) {
+    return NextResponse.json({ error: "Pedido não encontrado." }, { status: 404 });
+  }
+
+  if (pedido.status !== "aguardando_pagamento") {
+    return NextResponse.json(
+      { error: "Este pedido não está aguardando pagamento." },
+      { status: 400 }
+    );
+  }
+
+  const valor = Number(pedido.total);
+
+  if (!Number.isFinite(valor) || valor < 0.01) {
+    return NextResponse.json(
+      { error: "Valor do pedido inválido para PIX" },
       { status: 400 }
     );
   }
@@ -66,19 +99,12 @@ export async function POST(req: NextRequest) {
   const config = await lerConfigMercadoPago();
 
   if (config.habilitado && config.accessToken) {
-    if (!corpo.pedidoId) {
-      return NextResponse.json(
-        { error: "Pedido não identificado para gerar a cobrança." },
-        { status: 400 }
-      );
-    }
-
     try {
       const pix = await criarPixMercadoPago({
         config,
         valor,
-        descricao: `Pedido ${corpo.pedidoId.slice(-6).toUpperCase()} — Car Crew Garage`,
-        pedidoId: corpo.pedidoId,
+        descricao: `Pedido ${pedido.id.slice(-6).toUpperCase()} — Car Crew Garage`,
+        pedidoId: pedido.id,
         pagador: {
           nome: corpo.nome || "Cliente",
           email: corpo.email || "cliente@carcrew.com.br",

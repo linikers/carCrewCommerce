@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { exigirModulo } from "@/modules/guard";
 import type { ItemFrete } from "@/modules/frete/dominio/cotacao";
 import { cotarFrete } from "@/modules/frete/dados/servico";
+import { limitarPorIp } from "@/lib/rate-limit-http";
 
 /**
  * Casca fina: valida o corpo e chama o domínio do módulo de frete.
@@ -10,6 +11,9 @@ import { cotarFrete } from "@/modules/frete/dados/servico";
 export async function POST(request: Request) {
   const bloqueio = await exigirModulo("frete");
   if (bloqueio) return bloqueio;
+
+  const limite = await limitarPorIp(request, "frete", 10, 60);
+  if (limite) return limite;
 
   try {
     const body = (await request.json()) as { cepDestino?: string; itens?: ItemFrete[] };
