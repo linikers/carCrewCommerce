@@ -45,7 +45,7 @@ export interface DadosPedido {
 export class ErroPedido extends Error {
   constructor(
     message: string,
-    readonly codigo: "ITEM_INVALIDO" | "SEM_ITENS" | "ESTOQUE" | "PRODUTO" = "ITEM_INVALIDO"
+    readonly codigo: "ITEM_INVALIDO" | "SEM_ITENS" | "ESTOQUE" | "PRODUTO" | "FRETE_INVALIDO" | "TOTAL_INVALIDO" = "ITEM_INVALIDO"
   ) {
     super(message);
   }

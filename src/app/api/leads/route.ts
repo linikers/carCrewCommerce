@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { soDigitos } from "@/lib/documento";
+import { limitarPorIp } from "@/lib/rate-limit-http";
 
 /**
  * Captura de lead (7.1).
@@ -19,6 +20,9 @@ const CONSENTIMENTO =
   "Aceito receber novidades e ofertas da Car Crew Garage por e-mail. Posso sair quando quiser.";
 
 export async function POST(req: NextRequest) {
+  const bloqueio = await limitarPorIp(req, "leads", 10, 60);
+  if (bloqueio) return bloqueio;
+
   try {
     const { email, telefone, origem, consentimento } = await req.json();
 

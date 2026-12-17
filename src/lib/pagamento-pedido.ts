@@ -14,6 +14,10 @@ export interface ResultadoConfirmacao {
   jaEstavaPago: boolean;
   statusAnterior?: string;
   status?: string;
+  /** pagamento aprovado com valor menor que o total: pedido NÃO confirmado */
+  valorDivergente?: boolean;
+  valorPago?: number;
+  valorEsperado?: number;
 }
 
 export async function confirmarPagamentoPedido(opts: {
@@ -37,6 +41,47 @@ export async function confirmarPagamentoPedido(opts: {
       jaEstavaPago: true,
       statusAnterior: pedido.status,
       status: pedido.status,
+    };
+  }
+
+  // SEGURANÇA: pagamento aprovado com valor menor que o total não fecha o
+  // pedido. Tolerância de 1 centavo para arredondamento do provedor.
+  const pagoCentavos = Math.round(Number(valorPago) * 100);
+  const totalCentavos = Math.round(Number(pedido.total) * 100);
+  if (
+    !Number.isFinite(pagoCentavos) ||
+    !Number.isFinite(totalCentavos) ||
+    pagoCentavos + 1 < totalCentavos
+  ) {
+    console.error("[pagamento-pedido] valor divergente — pedido não confirmado", {
+      pedidoId,
+      paymentId,
+      valorPago,
+      total: pedido.total,
+    });
+
+    await auditar({
+      entidade: "pagamento",
+      entidadeId: paymentId,
+      acao: "criar",
+      depois: {
+        pedidoId,
+        provedor: "mercadopago",
+        status: statusMercadoPago,
+        valorPago,
+        valorEsperado: pedido.total,
+        resultado: "recusado: valor divergente — pedido segue aguardando",
+      },
+    });
+
+    return {
+      encontrado: true,
+      jaEstavaPago: false,
+      statusAnterior: pedido.status,
+      status: pedido.status,
+      valorDivergente: true,
+      valorPago,
+      valorEsperado: pedido.total,
     };
   }
 

@@ -203,7 +203,7 @@ export default function CheckoutPage() {
     handleCalculateFreight(cepLimpo);
   };
 
-  const handlePixPayment = useCallback(async (pedidoId?: string) => {
+  const handlePixPayment = useCallback(async (pedidoId: string) => {
     setPixLoading(true);
     setPixError("");
     setPixOpen(true);
@@ -213,12 +213,11 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: total + (selectedFreight?.valor || 0),
           nome: form.nome || "CarCrew Cliente",
           cidade: form.cidade || "SaoPaulo",
           email: form.email || undefined,
           documento: form.documento || undefined,
-          // Com Mercado Pago ligado, é por este id que o webhook acha o pedido.
+          // O valor é lido do pedido no servidor — nunca vai `amount` daqui.
           pedidoId,
         }),
       });
@@ -232,7 +231,7 @@ export default function CheckoutPage() {
     } finally {
       setPixLoading(false);
     }
-  }, [total, form.nome, form.cidade, form.email, form.documento, selectedFreight]);
+  }, [form.nome, form.cidade, form.email, form.documento]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

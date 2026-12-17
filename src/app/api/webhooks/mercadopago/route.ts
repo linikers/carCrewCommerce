@@ -90,6 +90,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, ignorado: "pedido não encontrado" });
     }
 
+    if (resultado.valorDivergente) {
+      // 200 para o MP não ficar reenviando: o pagamento existe, mas o valor
+      // não fecha o pedido. Fica registrado para conferência manual.
+      console.error("[webhook/mercadopago] valor divergente — pedido segue aguardando", {
+        pedido: pagamento.externalReference,
+        paymentId: pagamento.id,
+        valorPago: pagamento.valor,
+        valorEsperado: resultado.valorEsperado,
+      });
+      return NextResponse.json({
+        ok: true,
+        ignorado: "valor divergente",
+        ...resultado,
+      });
+    }
+
     return NextResponse.json({ ok: true, ...resultado });
   } catch (erro) {
     // 500 faz o MP reenviar — é o que queremos quando a falha é nossa.
