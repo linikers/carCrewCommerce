@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import { lerContatoEmpresaCache } from "@/lib/empresa";
 import { linkWhatsApp } from "@/lib/empresa-contato";
 import Footer from "@/components/Footer";
+import { tokenPedidoValido } from "@/lib/pedido-token";
 
 export const dynamic = "force-dynamic";
 
@@ -24,14 +25,66 @@ const ETAPAS: { status: StatusPedido; rotulo: string; descricao: string }[] = [
   { status: "entregue", rotulo: "Entregue", descricao: "Pedido concluído" },
 ];
 
-export default async function PedidoPage(props: { params: Promise<{ id: string }> }) {
+function LinkInvalido({
+  contato,
+}: {
+  contato: Awaited<ReturnType<typeof lerContatoEmpresaCache>>;
+}) {
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+      <Header />
+      <Container maxWidth="sm" sx={{ flex: 1, py: { xs: 4, md: 6 } }}>
+        <Paper sx={{ p: 3, borderRadius: 3 }}>
+          <Typography component="h1" variant="h5" sx={{ fontWeight: 800, color: "#1A1A1A", mb: 1 }}>
+            Link do pedido inválido
+          </Typography>
+          <Typography sx={{ color: "#555", mb: 2 }}>
+            Este link está incompleto ou não confere com o pedido. Use o link
+            completo que apareceu na confirmação da compra ou fale com a loja
+            para receber um link novo.
+          </Typography>
+          <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+            <Button
+              variant="contained"
+              href={linkWhatsApp(
+                contato.telefone,
+                "Olá! Preciso de um link novo para acompanhar meu pedido."
+              )}
+              target="_blank"
+              sx={{ textTransform: "none", fontWeight: 600, backgroundColor: "#0E7A3F", "&:hover": { backgroundColor: "#0a5c2f" } }}
+            >
+              Falar no WhatsApp
+            </Button>
+            <Button href="/" variant="outlined" sx={{ textTransform: "none" }}>
+              Voltar à loja
+            </Button>
+          </Box>
+        </Paper>
+      </Container>
+      <Footer />
+    </Box>
+  );
+}
+
+export default async function PedidoPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ t?: string | string[] }>;
+}) {
   const contato = await lerContatoEmpresaCache();
   const { id } = await props.params;
+  const { t } = await props.searchParams;
+  const token = typeof t === "string" ? t : undefined;
+
+  // SEGURANÇA (SEC-08): sem token válido não consulta nem mostra o pedido
+  // (nome, itens e endereço). O id sozinho circula pelo WhatsApp.
+  if (!tokenPedidoValido(id, token)) {
+    return <LinkInvalido contato={contato} />;
+  }
 
   const pedido = await prisma.pedido.findUnique({
     where: { id },
     include: {
-      user: { select: { name: true, email: true } },
+      user: { select: { name: true } },
       itens: { orderBy: { criadoEm: "asc" } },
     },
   });

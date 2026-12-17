@@ -22,14 +22,10 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
-        // 7.7: 5 falhas em 15 min bloqueiam a conta por 15 min. Devolvemos
-        // null (mesma mensagem de senha errada) para não revelar a quem
-        // estiver tentando que a conta existe e está bloqueada.
+        // 5 falhas em 15 min contam como bloqueio temporário da conta — mas a
+        // senha correta continua entrando (ver abaixo): senão qualquer um
+        // trancava o login do dono com 5 POSTs errados (SEC-09).
         const bloqueio = await segundosBloqueado(credentials.email);
-        if (bloqueio > 0) {
-          console.warn(`[auth] login bloqueado por tentativas: ${credentials.email}`);
-          return null;
-        }
 
         const usuario = await prisma.user.findUnique({
           where: { email: credentials.email },
@@ -45,8 +41,15 @@ export const authOptions: NextAuthOptions = {
           : usuario.senha === credentials.password;
 
         if (!confere) {
-          await registrarFalha(credentials.email);
+          // Durante o bloqueio, erro não estende o castigo. O limite por IP
+          // do callback do NextAuth segura a força bruta.
+          if (bloqueio === 0) await registrarFalha(credentials.email);
+          else console.warn("[auth] tentativa errada durante bloqueio — ignorada");
           return null;
+        }
+
+        if (bloqueio > 0) {
+          console.warn("[auth] senha correta durante bloqueio — acesso liberado");
         }
 
         await limparTentativas(credentials.email);
@@ -83,14 +86,15 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.admin = (user as any).admin || false;
+        token.admin = (user as { admin?: boolean }).admin || false;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.sub as string;
-        (session.user as any).admin = token.admin || false;
+        const usuario = session.user as { id?: string; admin?: boolean };
+        usuario.id = token.sub as string;
+        usuario.admin = Boolean(token.admin);
       }
       return session;
     },

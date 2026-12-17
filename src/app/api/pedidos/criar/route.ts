@@ -6,6 +6,7 @@ import { criarPedido } from "@/modules/pedidos/dados/pedidos";
 import { baixarEstoqueDoPedido } from "@/modules/estoque/dados/movimentos";
 import { moduloAtivo } from "@/modules/config";
 import { limitarPorIp } from "@/lib/rate-limit-http";
+import { tokenPedido } from "@/lib/pedido-token";
 
 /**
  * Casca fina do checkout: lê o corpo, normaliza e chama o módulo de pedidos.
@@ -71,6 +72,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       pedidoId: pedido.id,
+      // SEC-08: o link público do pedido exige este token na query.
+      linkToken: tokenPedido(pedido.id),
       status: pedido.status,
       total: pedido.total,
       message: "Pedido criado! Pague o PIX para confirmar.",
