@@ -12,11 +12,38 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://carcrew.com.br";
+
 export default function BlogPage() {
   const posts = [...POSTS].sort((a, b) => (a.publicadoEm < b.publicadoEm ? 1 : -1));
 
+  // Blog + lista de posts: antes a listagem não dizia ao buscador o que existe ali.
+  const blogLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${siteUrl}/blog#blog`,
+    name: "Blog — Car Crew Garage",
+    description:
+      "Rebaixados, suspensão a ar, lift e manutenção: conteúdo técnico para decidir antes de comprar a peça.",
+    url: `${siteUrl}/blog`,
+    inLanguage: "pt-BR",
+    publisher: { "@id": `${siteUrl}/#store` },
+    blogPost: posts.map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.titulo,
+      description: post.resumo,
+      datePublished: post.publicadoEm,
+      dateModified: post.atualizadoEm,
+      url: `${siteUrl}/blog/${post.slug}`,
+    })),
+  };
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogLd) }}
+      />
       <Header />
       <Container maxWidth="lg" sx={{ flex: 1, py: { xs: 3, md: 5 } }}>
         <Typography component="h1" variant="h4" sx={{ fontWeight: 800, color: "#1A1A1A", mb: 1 }}>

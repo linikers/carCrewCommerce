@@ -4,6 +4,7 @@ import { lerPoliticaPreco, precoSiteDe } from "@/lib/politica-preco";
 import prisma from "@/lib/prisma";
 import ProdutoDetalheClient from "@/components/ProdutoDetalheClient";
 import type { Produto, Categoria } from "@/types";
+import { limitarTexto, descricaoMeta, TITULO_BASE_MAX } from "@/lib/seo-texto";
 
 // ── Metadata dinâmica por produto ──────────────────────
 
@@ -18,10 +19,11 @@ export async function generateMetadata(props: {
   if (!produto || !produto.ativo) return {};
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://carcrew.com.br";
-  const title = produto.nome;
-  const description = produto.descricao
-    ? produto.descricao.substring(0, 160)
-    : "Peça para suspensão automotiva — Car Crew Garage";
+  // Título-base ≤42: o template do layout acrescenta " | Car Crew Garage".
+  const title = limitarTexto(produto.nome, TITULO_BASE_MAX);
+  const description =
+    descricaoMeta(produto.descricao) ||
+    "Peça para suspensão automotiva — Car Crew Garage";
 
   return {
     title,
@@ -166,10 +168,7 @@ export default async function ProdutoPage(props: {
                 : "https://schema.org/OutOfStock",
             itemCondition: "https://schema.org/NewCondition",
             url: productUrl,
-            seller: {
-              "@type": "Organization",
-              name: "Car Crew Garage",
-            },
+            seller: { "@id": `${siteUrl}/#store` },
           },
         }),
   };
