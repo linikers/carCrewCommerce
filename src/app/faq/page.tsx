@@ -13,13 +13,15 @@ import Header from "@/components/Header";
 import { lerContatoEmpresaCache } from "@/lib/empresa";
 import { lerFaqPublico } from "@/lib/faq-conteudo";
 import Footer from "@/components/Footer";
+import { limitarTexto, TITULO_BASE_MAX } from "@/lib/seo-texto";
 
 export const metadata: Metadata = {
-  title: "Dúvidas Frequentes — Suspensão Automotiva | Car Crew Garage",
+  // Sem "| Car Crew Garage" no fim: o template do layout já acrescenta.
+  title: limitarTexto("Dúvidas frequentes sobre suspensão automotiva", TITULO_BASE_MAX),
   description: "Respostas sobre suspensão a ar, fixa, rosca, instalação, frete, formas de pagamento e garantia. Car Crew Garage — oficina especializada em Maringá/PR.",
   alternates: { canonical: "/faq" },
   openGraph: {
-    title: "FAQ — Car Crew Garage",
+    title: "Dúvidas frequentes sobre suspensão — Car Crew Garage",
     description: "Tire suas dúvidas sobre suspensão automotiva com a Car Crew Garage.",
     type: "website",
   },

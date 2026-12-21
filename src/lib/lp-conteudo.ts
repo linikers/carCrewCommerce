@@ -107,7 +107,7 @@ export const CONTEUDO_PADRAO: Record<string, ConteudoLp> = {
     whatsMensagem: "Olá! Quero um orçamento de suspensão a ar para meu carro.",
     seoTitulo: "Suspensão a Ar em Maringá | Car Crew Garage",
     seoDescricao:
-      "Sistema de suspensão pneumática em Maringá-PR: bolsas de ar, compressores e controles bluetooth. Rebaixe ou nivele seu carro com conforto. Venda e instalação especializada.",
+      "Suspensão a ar em Maringá-PR: bolsas, compressores e controles bluetooth. Rebaixe ou nivele seu carro com conforto. Venda e instalação especializada.",
   },
 
   rebaixamento: {
@@ -152,7 +152,7 @@ export const CONTEUDO_PADRAO: Record<string, ConteudoLp> = {
     whatsMensagem: "Olá! Quero um orçamento de rebaixamento para meu carro.",
     seoTitulo: "Rebaixados em Maringá | Peças e Instalação — Car Crew Garage",
     seoDescricao:
-      "Tudo para carro rebaixado em Maringá-PR: calços antirruído, kits de rebaixamento, bandejas e pontas de eixo. Deixe seu carro na altura ideal com segurança. Venda e instalação.",
+      "Tudo para carro rebaixado em Maringá-PR: calços antirruído, kits, bandejas e pontas de eixo. Deixe seu carro na altura ideal com segurança.",
   },
 
   "suspensao-esportiva": {
@@ -196,8 +196,7 @@ export const CONTEUDO_PADRAO: Record<string, ConteudoLp> = {
     ctaTexto:
       "Fale com nossos especialistas e receba o orçamento do seu projeto. Atendemos em Maringá-PR e enviamos para todo o Brasil.",
     whatsMensagem: "Olá! Quero um orçamento de suspensão esportiva para meu carro.",
-    seoTitulo:
-      "Suspensão Esportiva em Maringá | Peças e Instalação — Car Crew Garage",
+    seoTitulo: "Suspensão Esportiva em Maringá | Car Crew Garage",
     seoDescricao:
       "Amortecedores e kits de suspensão esportiva em Maringá-PR: carro mais firme, menos rolagem e visual esportivo. Venda e instalação especializada.",
   },
@@ -304,7 +303,7 @@ export function normalizarConteudo(slug: string, bruto: unknown): ConteudoLp {
     ctaTitulo: texto(valor.ctaTitulo, 160, padrao.ctaTitulo),
     ctaTexto: texto(valor.ctaTexto, 400, padrao.ctaTexto),
     whatsMensagem: texto(valor.whatsMensagem, 400, padrao.whatsMensagem),
-    seoTitulo: texto(valor.seoTitulo, 70, padrao.seoTitulo),
+    seoTitulo: texto(valor.seoTitulo, 60, padrao.seoTitulo),
     seoDescricao: texto(valor.seoDescricao, 300, padrao.seoDescricao),
   };
 

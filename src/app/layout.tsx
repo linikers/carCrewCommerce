@@ -27,7 +27,7 @@ const orbitron = localFont({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://carcrew.com.br";
 const storeDescription =
-  "Loja especializada em suspensão automotiva custom e peças. Amortecedores, molas, calços, ponta de eixo, bolsa de ar, nivelamento e muito mais. Entrega para todo Brasil. Car Crew Garage — sua oficina de confiança em Maringá.";
+  "Loja e oficina de suspensão automotiva custom em Maringá: bolsas de ar, compressores, molas, calços e peças. Entrega para todo o Brasil.";
 
 /**
  * Nome, marca e imagem vêm de "Minha empresa": trocar o nome fantasia no
@@ -159,10 +159,20 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${siteUrl}/#website`,
+                  name: contato.nome,
+                  url: siteUrl,
+                  inLanguage: "pt-BR",
+                  publisher: { "@id": `${siteUrl}/#store` },
+                },
+                {
               "@type": "Store",
+              "@id": `${siteUrl}/#store`,
               name: contato.nome,
               image: `${siteUrl}/og-image.jpg`,
-              "@id": siteUrl,
               url: siteUrl,
               telephone: contato.telefoneFormatado,
               ...(contato.cnpj ? { taxID: contato.cnpj } : {}),
@@ -185,6 +195,8 @@ export default async function RootLayout({
               sameAs: [contato.instagram, contato.facebook].filter(
                 (link): link is string => Boolean(link)
               ),
+                },
+              ],
             }),
           }}
         />

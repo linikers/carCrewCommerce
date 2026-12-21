@@ -9,7 +9,7 @@ import { lerPagina } from "@/lib/paginas-conteudo";
 
 export const metadata: Metadata = {
   title: "Sobre a Car Crew Garage",
-  description: "Oficina de suspensão automotiva em Maringá/PR — especialista em veículos rebaixados, suspensão a ar, suspensão fixa, suspensão rosca, coilover e customização automotiva. Mais de 10 anos de experiência.",
+  description: "Oficina de suspensão automotiva em Maringá/PR: veículos rebaixados, suspensão a ar, fixa e rosca, coilover e customização. Mais de 10 anos de experiência.",
   alternates: { canonical: "/sobre" },
 };
 

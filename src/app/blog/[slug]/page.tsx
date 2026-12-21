@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { POSTS, postPorSlug } from "@/lib/blog";
 import { formatData } from "@/lib/format";
+import { limitarTexto, TITULO_BASE_MAX } from "@/lib/seo-texto";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://carcrew.com.br";
 
@@ -20,7 +21,8 @@ export async function generateMetadata(props: {
   if (!post) return {};
 
   return {
-    title: `${post.titulo} | Car Crew Garage`,
+    // Sem sufixo manual: o template do layout aplica " | Car Crew Garage" uma vez só.
+    title: limitarTexto(post.titulo, TITULO_BASE_MAX),
     description: post.resumo,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {

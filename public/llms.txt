@@ -1,0 +1,55 @@
+# Car Crew Garage
+
+> Loja e oficina de suspensão automotiva em Maringá/PR. Peças, venda e
+> instalação: suspensão a ar, rebaixados, suspensão esportiva, off-road/lift e
+> manutenção. Entrega para todo o Brasil.
+
+## Sobre
+
+- Nome: Car Crew Garage. Maringá, Paraná, Brasil.
+- Oficina especializada em suspensão automotiva, com mais de 10 anos de
+  experiência (texto do site).
+- Endereço, telefone, horários e redes sociais oficiais: https://carcrew.com.br/sobre
+  e dados estruturados (Store/LocalBusiness) no rodapé de todas as páginas.
+- Atendimento: Maringá e região; envio de peças para todo o território nacional.
+
+## Páginas principais
+
+- [Loja](https://carcrew.com.br/): catálogo de peças de suspensão.
+- [Suspensão a ar](https://carcrew.com.br/suspensao-a-ar)
+- [Rebaixados](https://carcrew.com.br/rebaixamento)
+- [Suspensão esportiva](https://carcrew.com.br/suspensao-esportiva)
+- [Off-road e lift 4x4](https://carcrew.com.br/off-road)
+- [FAQ](https://carcrew.com.br/faq): respostas sobre instalação, frete, formas de
+  pagamento e garantia.
+- [Sobre](https://carcrew.com.br/sobre): história, oficina e serviços.
+- [Blog](https://carcrew.com.br/blog): conteúdo técnico (rebaixamento, suspensão
+  a ar, lift, manutenção).
+- [Trocas e devoluções](https://carcrew.com.br/trocas)
+- [Privacidade](https://carcrew.com.br/privacidade)
+
+## Categorias
+
+- [Bolsas de ar](https://carcrew.com.br/categoria/bolsas-de-ar)
+- [Compressores](https://carcrew.com.br/categoria/compressores)
+- [Amortecedores](https://carcrew.com.br/categoria/amortecedores)
+- [Bandejas](https://carcrew.com.br/categoria/bandejas)
+- [Calços antirruído](https://carcrew.com.br/categoria/calcos-antirruido)
+- [Kits](https://carcrew.com.br/categoria/kits)
+- [Pontas de eixo](https://carcrew.com.br/categoria/pontas-de-eixo)
+- [Componentes](https://carcrew.com.br/categoria/componentes)
+- [Terminais](https://carcrew.com.br/categoria/terminais)
+
+## Dados estruturados
+
+- Produto: `Product` + `Offer` (preço em BRL, disponibilidade por estoque) +
+  `BreadcrumbList` em cada página de produto.
+- Listagem: `ItemList` nas categorias.
+- Loja: `Store` + `WebSite` no layout e `BlogPosting` nos artigos.
+- FAQ: `FAQPage`.
+
+## Robôs
+
+Permitidos: buscadores e assistentes (inclusive GPTBot, OAI-SearchBot,
+PerplexityBot, ClaudeBot). Bloqueados em robots.txt: `/admin/`, `/api/`,
+`/checkout/`. Sitemap: https://carcrew.com.br/sitemap.xml
